@@ -15,6 +15,12 @@ updates:
     commit-message: { prefix: "chore(app)" }
     groups:
       dart: { patterns: ["*"] }
+    ignore:
+      # google_fonts 9 returns package:material_ui's TextTheme, which needs
+      # Flutter >= 3.50; CI is pinned to 3.47.9 (see app.yml). Drop this
+      # once the app migrates to material_ui.
+      - dependency-name: google_fonts
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /api
