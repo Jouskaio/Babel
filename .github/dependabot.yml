@@ -21,12 +21,20 @@ updates:
       # once the app migrates to material_ui.
       - dependency-name: google_fonts
         update-types: ["version-update:semver-major"]
+      # xml 7.2 needs Dart 3.14, newer than the pinned Flutter 3.47.9's Dart 3.13.
+      - dependency-name: xml
+        versions: [">=7.2.0"]
 
   - package-ecosystem: docker
     directory: /api
     schedule: { interval: monthly }
     target-branch: develop
     commit-message: { prefix: "chore(api)" }
+    ignore:
+      # Dependabot only bumps the runtime stage; the uv build stage stays on 3.13, so the
+      # venv would point at a Python the runtime image doesn't have. Bump both by hand.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
