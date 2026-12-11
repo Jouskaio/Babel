@@ -1,6 +1,7 @@
 """Reading status, declared progress and shelves (synchronized like the rest)."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -213,6 +214,7 @@ def test_friends_see_shared_shelves_finished_books_and_declared_progress(
     befriend(client, ada, bob, "ada", "bob")
     phone = device(client, ada, "Pixel")
     jane, emma, dune = (book(client, ada, t) for t in ("Jane Eyre", "Emma", "Dune"))
+    # Recent states: the feed only shows the last READING_WINDOW (60 days).
     push(
         client,
         ada,
@@ -226,8 +228,10 @@ def test_friends_see_shared_shelves_finished_books_and_declared_progress(
             visibility="friends",
         ),
         shelf("op-f00002", str(uuid.uuid4()), "Secret", [dune], "2026-10-05T10:00:00+00:00"),
-        state("op-f00003", jane, "2026-10-05T10:00:00+00:00", "finished"),
-        state("op-f00004", emma, "2026-10-05T11:00:00+00:00", "reading", 35),
+        state("op-f00003", jane, (datetime.now(UTC) - timedelta(hours=2)).isoformat(), "finished"),
+        state(
+            "op-f00004", emma, (datetime.now(UTC) - timedelta(hours=1)).isoformat(), "reading", 35
+        ),
     )
 
     page = reader(client, bob, "ada")
